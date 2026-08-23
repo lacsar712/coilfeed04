@@ -26,6 +26,11 @@ func (b *TripBreaker) Fail() {
 }
 
 func (b *TripBreaker) Success() {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	// 线速度同步成功：连续失败 streak 归零，并合闸（关闭已打开的熔断）。
+	b.failures = 0
+	b.open = false
 }
 
 func (b *TripBreaker) Open() bool {
